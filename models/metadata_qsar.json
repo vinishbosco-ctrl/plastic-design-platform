@@ -1,0 +1,187 @@
+{
+  "n_features": 40,
+  "n_samples": 1055,
+  "n_selected_features": 40,
+  "label_map": {
+    "RB": 1,
+    "NRB": 0
+  },
+  "class_distribution": {
+    "RB": 356,
+    "NRB": 699
+  },
+  "best_model": "RandomForest",
+  "best_f1": 0.8029,
+  "best_threshold": 0.4878,
+  "smote_used": true,
+  "hyperparameter_tuning": true,
+  "feature_selection": true,
+  "shap_available": true,
+  "neural_network_available": true,
+  "detected_source": "rdkit",
+  "all_feature_names": [
+    "MaxEigenvalue",
+    "BaryszMatrix",
+    "NumAtoms",
+    "NumHalogens",
+    "NumHeteroatoms",
+    "desc_5",
+    "desc_6",
+    "HeavyAtomCount",
+    "Freq_NN_1",
+    "Freq_CN_4",
+    "desc_10",
+    "desc_11",
+    "desc_12",
+    "AdjacencyEigenvalue",
+    "MaxPartialCharge",
+    "NumNitrogen",
+    "SpectralMoment6",
+    "desc_17",
+    "desc_18",
+    "desc_19",
+    "AromaticNitro",
+    "desc_21",
+    "NumHalogens_1",
+    "desc_23",
+    "desc_24",
+    "desc_25",
+    "desc_26",
+    "CarbonPct",
+    "desc_28",
+    "desc_29",
+    "desc_30",
+    "NumOxygen",
+    "desc_32",
+    "MolLogP",
+    "desc_34",
+    "desc_35",
+    "desc_36",
+    "desc_37",
+    "PathCount",
+    "desc_39",
+    "RingTertiaryC"
+  ],
+  "selected_feature_names": [
+    "desc_35",
+    "MaxEigenvalue",
+    "PathCount",
+    "desc_21",
+    "desc_26",
+    "MolLogP",
+    "desc_5",
+    "RingTertiaryC",
+    "NumAtoms",
+    "desc_29",
+    "desc_37",
+    "desc_11",
+    "MaxPartialCharge",
+    "desc_12",
+    "Freq_CN_4",
+    "NumHeteroatoms",
+    "desc_17",
+    "desc_36",
+    "NumHalogens_1",
+    "NumNitrogen",
+    "AdjacencyEigenvalue",
+    "desc_32",
+    "desc_6",
+    "Freq_NN_1",
+    "HeavyAtomCount",
+    "desc_24",
+    "desc_39",
+    "desc_10",
+    "desc_30",
+    "BaryszMatrix",
+    "desc_19",
+    "NumHalogens",
+    "desc_34",
+    "NumOxygen",
+    "SpectralMoment6",
+    "CarbonPct",
+    "desc_23",
+    "desc_28",
+    "desc_25",
+    "desc_18"
+  ],
+  "metrics": {
+    "RandomForest": {
+      "accuracy": 0.872,
+      "precision": 0.8333,
+      "recall": 0.7746,
+      "f1": 0.8029,
+      "auc": 0.9435,
+      "threshold": 0.4878,
+      "confusion_matrix": {
+        "tn": 129,
+        "fp": 11,
+        "fn": 16,
+        "tp": 55
+      }
+    },
+    "XGBoost": {
+      "accuracy": 0.8578,
+      "precision": 0.8727,
+      "recall": 0.6761,
+      "f1": 0.7619,
+      "auc": 0.9497,
+      "threshold": 0.7702000141143799,
+      "confusion_matrix": {
+        "tn": 133,
+        "fp": 7,
+        "fn": 23,
+        "tp": 48
+      }
+    },
+    "GradientBoosting": {
+      "accuracy": 0.8152,
+      "precision": 0.9706,
+      "recall": 0.4648,
+      "f1": 0.6286,
+      "auc": 0.9305,
+      "threshold": 0.9889,
+      "confusion_matrix": {
+        "tn": 139,
+        "fp": 1,
+        "fn": 38,
+        "tp": 33
+      }
+    },
+    "LogisticRegression": {
+      "accuracy": 0.8389,
+      "precision": 0.7033,
+      "recall": 0.9014,
+      "f1": 0.7901,
+      "auc": 0.9128,
+      "threshold": 0.4413,
+      "confusion_matrix": {
+        "tn": 113,
+        "fp": 27,
+        "fn": 7,
+        "tp": 64
+      }
+    }
+  },
+  "cv_metrics": {
+    "RandomForest": {
+      "cv_f1": 0.8055,
+      "cv_acc": 0.8654,
+      "cv_auc": 0.9318
+    },
+    "XGBoost": {
+      "cv_f1": 0.7927,
+      "cv_acc": 0.8607,
+      "cv_auc": 0.9264
+    },
+    "GradientBoosting": {
+      "cv_f1": 0.7895,
+      "cv_acc": 0.8635,
+      "cv_auc": 0.9178
+    },
+    "LogisticRegression": {
+      "cv_f1": 0.7969,
+      "cv_acc": 0.8512,
+      "cv_auc": 0.924
+    }
+  }
+}

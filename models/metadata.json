@@ -1,0 +1,184 @@
+{
+  "features": [
+    "bio_based",
+    "crystallinity",
+    "chain_length",
+    "polar_groups",
+    "aromatic_rings",
+    "cross_link",
+    "additive_plasticizer",
+    "additive_filler",
+    "complexity_index",
+    "eco_potential",
+    "flexibility_index"
+  ],
+  "base_features": [
+    "bio_based",
+    "crystallinity",
+    "chain_length",
+    "polar_groups",
+    "aromatic_rings",
+    "cross_link",
+    "additive_plasticizer",
+    "additive_filler"
+  ],
+  "reg_targets": [
+    "tensile_strength_mpa",
+    "density_g_cm3",
+    "elongation_pct",
+    "glass_transition_c",
+    "melting_point_c",
+    "o2_permeability",
+    "sustainability_score",
+    "env_impact_score"
+  ],
+  "biodeg_threshold": 0.5,
+  "metrics": {
+    "tensile_strength_mpa": {
+      "mae": 6.3675,
+      "r2": 0.9247
+    },
+    "density_g_cm3": {
+      "mae": 0.075,
+      "r2": 0.6292
+    },
+    "elongation_pct": {
+      "mae": 1.5769,
+      "r2": 0.9943
+    },
+    "glass_transition_c": {
+      "mae": 6.7721,
+      "r2": 0.9687
+    },
+    "melting_point_c": {
+      "mae": 13.2072,
+      "r2": 0.8817
+    },
+    "o2_permeability": {
+      "mae": 8.6322,
+      "r2": 0.9103
+    },
+    "sustainability_score": {
+      "mae": 2.7558,
+      "r2": 0.9876
+    },
+    "env_impact_score": {
+      "mae": 0.2942,
+      "r2": 0.9879
+    },
+    "biodegradability_classifier": {
+      "accuracy": 0.9725,
+      "auc": 0.9955
+    },
+    "neural_network": {
+      "tensile_strength_mpa": {
+        "r2": 0.9316,
+        "mae": 6.1658
+      },
+      "density_g_cm3": {
+        "r2": 0.6408,
+        "mae": 0.0739
+      },
+      "sustainability_score": {
+        "r2": 0.9875,
+        "mae": 3.0179
+      },
+      "env_impact_score": {
+        "r2": 0.9879,
+        "mae": 0.3128
+      }
+    },
+    "gnn": {
+      "tensile_strength_mpa": {
+        "mae": 22.4979,
+        "r2": 0.083
+      },
+      "density_g_cm3": {
+        "mae": 0.0985,
+        "r2": 0.3782
+      },
+      "elongation_pct": {
+        "mae": 28.2597,
+        "r2": 0.0225
+      },
+      "glass_transition_c": {
+        "mae": 36.5353,
+        "r2": 0.2897
+      },
+      "melting_point_c": {
+        "mae": 32.6311,
+        "r2": 0.2132
+      },
+      "o2_permeability": {
+        "mae": 24.1327,
+        "r2": 0.3728
+      },
+      "sustainability_score": {
+        "mae": 5.3738,
+        "r2": 0.9694
+      },
+      "env_impact_score": {
+        "mae": 0.7625,
+        "r2": 0.9359
+      },
+      "biodegradability": {
+        "mae": 0.0397,
+        "r2": 0.9595
+      }
+    }
+  },
+  "metrics_xgb": {
+    "tensile_strength_mpa": {
+      "mae": 6.3752,
+      "r2": 0.9294
+    },
+    "density_g_cm3": {
+      "mae": 0.0751,
+      "r2": 0.63
+    },
+    "elongation_pct": {
+      "mae": 1.7387,
+      "r2": 0.9926
+    },
+    "glass_transition_c": {
+      "mae": 6.5327,
+      "r2": 0.9705
+    },
+    "melting_point_c": {
+      "mae": 13.2045,
+      "r2": 0.882
+    },
+    "o2_permeability": {
+      "mae": 8.6071,
+      "r2": 0.9103
+    },
+    "sustainability_score": {
+      "mae": 2.8991,
+      "r2": 0.9864
+    },
+    "env_impact_score": {
+      "mae": 0.2958,
+      "r2": 0.9876
+    },
+    "biodegradability": {
+      "mae": 0.0195,
+      "r2": 0.9878
+    }
+  },
+  "xgboost_available": true,
+  "plastic_types": [
+    "PET",
+    "HDPE",
+    "LDPE",
+    "PVC",
+    "PP",
+    "PS",
+    "PC",
+    "Nylon",
+    "PLA",
+    "PHA",
+    "PBS",
+    "TPS",
+    "Cellulose"
+  ]
+}

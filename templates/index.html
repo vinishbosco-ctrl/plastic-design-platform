@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PolyMind — AI Plastic Design Platform</title>
+<meta name="description" content="AI-powered polymer design platform: predict material properties from chemical structure using Gradient Boosting, XGBoost, and Graph Neural Networks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">PolyMind</span>
+      <span class="logo-tag">AI Plastic Design</span>
+    </div>
+    <nav class="main-nav">
+      <button class="nav-btn active" data-panel="predictor">Predictor</button>
+      <button class="nav-btn" data-panel="compare">Compare</button>
+      <button class="nav-btn" data-panel="rankings">Rankings</button>
+      <button class="nav-btn" data-panel="batch">Batch Test</button>
+      <button class="nav-btn" data-panel="qsar" id="nav-qsar">QSAR</button>
+      <button class="nav-btn" data-panel="learn">Science</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ═══════════════════════════ HERO STRIP ═══════════════════════════ -->
+<section class="hero-strip">
+  <div class="hero-inner">
+    <div class="hero-stat" id="hero-models">
+      <span class="stat-num">—</span>
+      <span class="stat-label">Models loaded</span>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <span class="stat-num">3</span>
+      <span class="stat-label">Model types</span>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <span class="stat-num">13</span>
+      <span class="stat-label">Plastic families</span>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <span class="stat-num">8</span>
+      <span class="stat-label">Properties predicted</span>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-cta">
+      <span class="hero-tagline">Design smarter. Pollute less.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ MAIN CONTENT ═══════════════════════════ -->
+<main class="main-content">
+
+  <!-- ─────────────────── PREDICTOR PANEL ─────────────────── -->
+  <section class="panel active" id="panel-predictor">
+    <div class="panel-layout">
+
+      <!-- LEFT: Input form -->
+      <aside class="input-column">
+        <div class="card">
+          <div class="card-header">
+            <h2>Formulation Input</h2>
+            <p class="card-sub">Define the chemical structure of your plastic</p>
+          </div>
+
+          <!-- Input mode tabs -->
+          <div class="input-mode-tabs">
+            <button class="mode-tab active" id="tab-sliders" data-mode="sliders">
+              🎛️ Sliders
+            </button>
+            <button class="mode-tab" id="tab-smiles" data-mode="smiles">
+              🧬 SMILES
+            </button>
+          </div>
+
+          <!-- ── SLIDER MODE ── -->
+          <div class="input-mode-panel active" id="mode-sliders">
+
+            <!-- Quick presets -->
+            <div class="preset-row">
+              <span class="preset-label">Load preset:</span>
+              <button class="preset-btn" data-preset="pet">PET</button>
+              <button class="preset-btn" data-preset="pla">PLA</button>
+              <button class="preset-btn" data-preset="pha">PHA</button>
+              <button class="preset-btn" data-preset="pvc">PVC</button>
+            </div>
+
+            <div class="form-grid">
+
+              <!-- Bio-based toggle -->
+              <div class="form-group full-width">
+                <label class="toggle-label">
+                  <span class="label-text">Bio-based feedstock
+                    <span class="tooltip" title="Uses plant-derived raw materials instead of petroleum">ⓘ</span>
+                  </span>
+                  <div class="toggle-switch">
+                    <input type="checkbox" id="bio_based">
+                    <span class="toggle-track"></span>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Cross-linked toggle -->
+              <div class="form-group full-width">
+                <label class="toggle-label">
+                  <span class="label-text">Cross-linked network
+                    <span class="tooltip" title="Polymer chains are chemically bonded to each other — increases strength but hinders recycling">ⓘ</span>
+                  </span>
+                  <div class="toggle-switch">
+                    <input type="checkbox" id="cross_link">
+                    <span class="toggle-track"></span>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Crystallinity -->
+              <div class="form-group">
+                <label for="crystallinity">
+                  Crystallinity
+                  <span class="tooltip" title="Fraction of polymer that is crystalline (0 = fully amorphous, 1 = fully crystalline)">ⓘ</span>
+                </label>
+                <div class="slider-row">
+                  <input type="range" id="crystallinity" min="0" max="0.95" step="0.01" value="0.40">
+                  <span class="slider-val" id="crystallinity-val">0.40</span>
+                </div>
+              </div>
+
+              <!-- Chain length -->
+              <div class="form-group">
+                <label for="chain_length">
+                  Chain Length (DPn)
+                  <span class="tooltip" title="Average degree of polymerization — longer chains = higher molecular weight, usually stronger material">ⓘ</span>
+                </label>
+                <div class="slider-row">
+                  <input type="range" id="chain_length" min="50" max="400" step="5" value="150">
+                  <span class="slider-val" id="chain_length-val">150</span>
+                </div>
+              </div>
+
+              <!-- Polar groups -->
+              <div class="form-group">
+                <label for="polar_groups">
+                  Polar Groups (0–4)
+                  <span class="tooltip" title="Number of polar functional groups per repeat unit (e.g. -OH, -COOH, -NH₂) — aids biodegradability">ⓘ</span>
+                </label>
+                <div class="slider-row">
+                  <input type="range" id="polar_groups" min="0" max="4" step="1" value="1">
+                  <span class="slider-val" id="polar_groups-val">1</span>
+                </div>
+              </div>
+
+              <!-- Aromatic rings -->
+              <div class="form-group">
+                <label for="aromatic_rings">
+                  Aromatic Rings (0–3)
+                  <span class="tooltip" title="Benzene-like ring structures in the polymer chain — increase rigidity and thermal stability but reduce biodegradability">ⓘ</span>
+                </label>
+                <div class="slider-row">
+                  <input type="range" id="aromatic_rings" min="0" max="3" step="1" value="0">
+                  <span class="slider-val" id="aromatic_rings-val">0</span>
+                </div>
+              </div>
+
+              <!-- Plasticizer -->
+              <div class="form-group">
+                <label for="additive_plasticizer">
+                  Plasticizer (wt fraction)
+                  <span class="tooltip" title="Added molecules that sit between polymer chains, increasing flexibility. High amounts can leach out.">ⓘ</span>
+                </label>
+                <div class="slider-row">
+                  <input type="range" id="additive_plasticizer" min="0" max="0.45" step="0.01" value="0.05">
+                  <span class="slider-val" id="additive_plasticizer-val">0.05</span>
+                </div>
+              </div>
+
+              <!-- Filler -->
+              <div class="form-group">
+                <label for="additive_filler">
+                  Filler (wt fraction)
+                  <span class="tooltip" title="Inorganic or organic particles added to improve properties or reduce cost (e.g. glass fiber, calcium carbonate)">ⓘ</span>
+                </label>
+                <div class="slider-row">
+                  <input type="range" id="additive_filler" min="0" max="0.30" step="0.01" value="0.05">
+                  <span class="slider-val" id="additive_filler-val">0.05</span>
+                </div>
+              </div>
+
+            </div><!-- /form-grid -->
+
+            <!-- Model toggles -->
+            <div class="model-toggles">
+              <p class="model-toggles-label">Active Models</p>
+              <label class="toggle-label">
+                <span class="label-text">📈 Gradient Boost</span>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="use-gbm" checked>
+                  <span class="toggle-track"></span>
+                </div>
+              </label>
+              <label class="toggle-label">
+                <span class="label-text">⚡ XGBoost</span>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="use-xgb" checked>
+                  <span class="toggle-track"></span>
+                </div>
+              </label>
+              <label class="toggle-label">
+                <span class="label-text">🧠 Neural Network</span>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="use-nn" checked>
+                  <span class="toggle-track"></span>
+                </div>
+              </label>
+              <label class="toggle-label">
+                <span class="label-text">🕸️ Graph Net</span>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="use-gnn" checked>
+                  <span class="toggle-track"></span>
+                </div>
+              </label>
+            </div>
+
+            <button class="btn-primary" id="btn-predict">
+              <span class="btn-icon">🔬</span>
+              Run AI Analysis
+            </button>
+          </div><!-- /mode-sliders -->
+
+          <!-- ── SMILES MODE ── -->
+          <div class="input-mode-panel" id="mode-smiles">
+            <div class="smiles-info-box">
+              <p>Enter a <strong>SMILES string</strong> for a monomer or repeat unit. The platform will auto-extract molecular descriptors and run all three AI models.</p>
+              <div class="smiles-examples">
+                <span class="ex-label">Examples:</span>
+                <button class="smiles-ex-btn" data-smiles="O=C(OCCO)c1ccccc1C(=O)OCCO">PET monomer</button>
+                <button class="smiles-ex-btn" data-smiles="CC(O)C(=O)OCC(C)C(=O)O">PLA repeat unit</button>
+                <button class="smiles-ex-btn" data-smiles="CCCCCCCCCCCC">Polyethylene</button>
+                <button class="smiles-ex-btn" data-smiles="OCC(O)C(O)C(O)C(O)CO">Glucose (TPS)</button>
+                <button class="smiles-ex-btn" data-smiles="CCCC(O)C(=O)OCC(O)C(=O)O">PHA unit</button>
+              </div>
+            </div>
+
+            <div class="smiles-input-group">
+              <label for="smiles-input">SMILES String</label>
+              <div class="smiles-field-row">
+                <input type="text" id="smiles-input" class="smiles-input"
+                  placeholder="e.g. CC(=O)OCC or OCC(O)CO"
+                  spellcheck="false" autocomplete="off">
+                <button class="smiles-validate-btn" id="btn-validate-smiles" title="Validate SMILES">✓</button>
+              </div>
+              <div class="smiles-status" id="smiles-status"></div>
+            </div>
+
+            <!-- Molecular info preview (populated after validation) -->
+            <div class="mol-preview hidden" id="mol-preview">
+              <div class="mol-preview-header">🔬 Extracted Molecular Info</div>
+              <div class="mol-preview-grid" id="mol-preview-grid"></div>
+            </div>
+
+            <!-- Override additives -->
+            <div class="smiles-overrides">
+              <p class="override-label">Optional overrides (not inferrable from SMILES):</p>
+              <div class="form-grid">
+                <div class="form-group full-width">
+                  <label class="toggle-label">
+                    <span class="label-text">Cross-linked network</span>
+                    <div class="toggle-switch">
+                      <input type="checkbox" id="smiles-cross_link">
+                      <span class="toggle-track"></span>
+                    </div>
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label for="smiles-additive_plasticizer">Plasticizer (wt fraction)</label>
+                  <div class="slider-row">
+                    <input type="range" id="smiles-additive_plasticizer" min="0" max="0.45" step="0.01" value="0.0">
+                    <span class="slider-val" id="smiles-additive_plasticizer-val">0.00</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="smiles-additive_filler">Filler (wt fraction)</label>
+                  <div class="slider-row">
+                    <input type="range" id="smiles-additive_filler" min="0" max="0.30" step="0.01" value="0.0">
+                    <span class="slider-val" id="smiles-additive_filler-val">0.00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SMILES Model toggles -->
+            <div class="model-toggles">
+              <p class="model-toggles-label">Active Models</p>
+              <label class="toggle-label">
+                <span class="label-text">📈 Gradient Boost</span>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="smiles-use-gbm" checked>
+                  <span class="toggle-track"></span>
+                </div>
+              </label>
+              <label class="toggle-label">
+                <span class="label-text">⚡ XGBoost</span>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="smiles-use-xgb" checked>
+                  <span class="toggle-track"></span>
+                </div>
+              </label>
+              <label class="toggle-label">
+                <span class="label-text">🧠 Neural Network</span>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="smiles-use-nn" checked>
+                  <span class="toggle-track"></span>
+                </div>
+              </label>
+              <label class="toggle-label">
+                <span class="label-text">🕸️ Graph Net</span>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="smiles-use-gnn" checked>
+                  <span class="toggle-track"></span>
+                </div>
+              </label>
+            </div>
+
+            <button class="btn-primary" id="btn-predict-smiles">
+              <span class="btn-icon">🧬</span>
+              Analyse SMILES
+            </button>
+          </div><!-- /mode-smiles -->
+
+        </div><!-- /card -->
+      </aside>
+
+      <!-- RIGHT: Results -->
+      <div class="results-column" id="results-column">
+
+        <!-- Empty state -->
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">⬡</div>
+          <p>Adjust the sliders or enter a SMILES string and click <strong>Run AI Analysis</strong> to predict material properties and get sustainability recommendations.</p>
+        </div>
+
+        <!-- Results (hidden until prediction) -->
+        <div class="results-inner hidden" id="results-inner">
+
+          <!-- Sustainability tier banner -->
+          <div class="tier-banner" id="tier-banner">
+            <span id="tier-icon"></span>
+            <span id="tier-label"></span>
+            <span id="tier-score"></span>
+          </div>
+
+          <!-- Model comparison badges -->
+          <div class="model-badges" id="model-badges"></div>
+
+          <!-- Property cards grid -->
+          <div class="props-grid" id="props-grid"></div>
+
+          <!-- Model comparison card -->
+          <div class="card model-comparison-card" id="model-comparison-card">
+            <div class="card-header">
+              <h3>🤖 Model Comparison</h3>
+              <p class="card-sub">Predictions from all three AI architectures</p>
+            </div>
+            <div class="model-comp-tabs">
+              <button class="mc-tab active" data-target="tensile_strength_mpa">Tensile</button>
+              <button class="mc-tab" data-target="sustainability_score">Sustainability</button>
+              <button class="mc-tab" data-target="biodegradability">Biodeg.</button>
+              <button class="mc-tab" data-target="glass_transition_c">Tg</button>
+              <button class="mc-tab" data-target="env_impact_score">Env. Impact</button>
+            </div>
+            <div class="model-comp-bars" id="model-comp-bars"></div>
+          </div>
+
+          <!-- Radar chart -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Property Radar</h3>
+              <p class="card-sub">Normalised profile of predicted properties</p>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="radar-chart" width="400" height="300"></canvas>
+            </div>
+          </div>
+
+          <!-- Strengths & weaknesses -->
+          <div class="sw-row">
+            <div class="card sw-card">
+              <h4>✅ Strengths</h4>
+              <ul id="strengths-list"></ul>
+            </div>
+            <div class="card sw-card">
+              <h4>⚠️ Weaknesses</h4>
+              <ul id="weaknesses-list"></ul>
+            </div>
+          </div>
+
+          <!-- Recommendations -->
+          <div class="card">
+            <div class="card-header">
+              <h3>🌿 Sustainable Alternatives</h3>
+              <p class="card-sub">More eco-friendly materials with similar performance</p>
+            </div>
+            <div id="alternatives-list"></div>
+          </div>
+
+          <!-- Improvement tips -->
+          <div class="card">
+            <div class="card-header">
+              <h3>🔧 Formulation Improvement Tips</h3>
+            </div>
+            <ul id="tips-list" class="tips-list"></ul>
+          </div>
+
+        </div><!-- /results-inner -->
+      </div><!-- /results-column -->
+
+    </div><!-- /panel-layout -->
+  </section>
+
+  <!-- ─────────────────── COMPARE PANEL ─────────────────── -->
+  <section class="panel" id="panel-compare">
+    <div class="card">
+      <div class="card-header">
+        <h2>Material Comparison</h2>
+        <p class="card-sub">Compare up to 4 plastics across all properties</p>
+      </div>
+      <div class="compare-selector">
+        <div class="compare-checks" id="compare-checks"></div>
+        <button class="btn-primary" id="btn-compare">Compare Selected</button>
+      </div>
+      <div id="compare-results"></div>
+    </div>
+  </section>
+
+  <!-- ─────────────────── RANKINGS PANEL ─────────────────── -->
+  <section class="panel" id="panel-rankings">
+    <div class="card">
+      <div class="card-header">
+        <h2>Sustainability Rankings</h2>
+        <p class="card-sub">All plastics ranked from most to least sustainable</p>
+      </div>
+      <div class="chart-wrap tall">
+        <canvas id="rankings-chart"></canvas>
+      </div>
+      <div id="rankings-table"></div>
+    </div>
+  </section>
+
+  <!-- ─────────────────── BATCH TEST PANEL ─────────────────── -->
+  <!-- BATCH TEST PANEL -->
+  <section class="panel" id="panel-batch">
+    <div class="card">
+      <div class="card-header">
+        <h2>📊 Batch CSV Testing</h2>
+        <p class="card-sub">Upload a CSV file with molecular descriptors to batch-test your models</p>
+      </div>
+
+      <div class="batch-upload-zone" id="batch-drop-zone">
+        <div class="batch-upload-icon">📁</div>
+        <p class="batch-upload-text">Drag & drop a CSV file here, or click to browse</p>
+        <p class="batch-upload-hint">Supports semicolon or comma separated files with numerical molecular descriptors</p>
+        <input type="file" id="batch-file-input" accept=".csv,.tsv,.txt" class="batch-file-hidden">
+      </div>
+
+      <div class="batch-options">
+        <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr">
+          <div class="form-group">
+            <label for="batch-separator">Separator</label>
+            <select id="batch-separator" class="batch-select">
+              <option value=";" selected>Semicolon (;)</option>
+              <option value=",">Comma (,)</option>
+              <option value="\t">Tab</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="batch-has-header">Has Header Row</label>
+            <select id="batch-has-header" class="batch-select">
+              <option value="false" selected>No</option>
+              <option value="true">Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="batch-label-col">Label Column</label>
+            <select id="batch-label-col" class="batch-select">
+              <option value="-1" selected>Last Column</option>
+              <option value="-2">No Labels</option>
+              <option value="0">First Column</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="batch-file-info hidden" id="batch-file-info">
+        <span class="batch-file-name" id="batch-file-name"></span>
+        <span class="batch-file-size" id="batch-file-size"></span>
+        <button class="batch-clear-btn" id="batch-clear-btn">✕</button>
+      </div>
+
+      <button class="btn-primary" id="btn-batch-predict" disabled>
+        <span class="btn-icon">🧪</span>
+        Run Batch Predictions
+      </button>
+    </div>
+
+    <!-- Results section -->
+    <div class="batch-results hidden" id="batch-results">
+      <!-- Summary metrics -->
+      <div class="batch-metrics-grid" id="batch-metrics-grid"></div>
+
+      <!-- Confusion matrix -->
+      <div class="card" id="batch-confusion-card" style="display:none">
+        <div class="card-header">
+          <h3>🎯 Confusion Matrix</h3>
+          <p class="card-sub">Model predictions vs actual labels</p>
+        </div>
+        <div class="batch-confusion" id="batch-confusion"></div>
+      </div>
+
+      <!-- Results chart -->
+      <div class="card">
+        <div class="card-header">
+          <h3>📈 Prediction Distribution</h3>
+          <p class="card-sub">Biodegradability predictions across all molecules</p>
+        </div>
+        <div class="chart-wrap tall">
+          <canvas id="batch-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Results table -->
+      <div class="card">
+        <div class="card-header">
+          <h3>📋 Prediction Results</h3>
+          <p class="card-sub" id="batch-table-sub">Showing first 50 results</p>
+        </div>
+        <div class="batch-table-wrap" id="batch-table-wrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────── QSAR PANEL ─────────────────── -->
+  <section class="panel" id="panel-qsar">
+    <div class="card">
+      <div class="card-header">
+        <h2>🧪 QSAR Biodegradation Predictor</h2>
+        <p class="card-sub">Predict ready biodegradability (RB/NRB) from 41 molecular descriptors using the QSAR-trained XGBoost model</p>
+      </div>
+
+      <!-- QSAR model status -->
+      <div class="qsar-status" id="qsar-status">
+        <span id="qsar-status-icon">⏳</span>
+        <span id="qsar-status-text">Checking QSAR model availability…</span>
+      </div>
+
+      <!-- Input: paste descriptors or upload CSV -->
+      <div class="qsar-input-tabs">
+        <button class="mode-tab active" id="qsar-tab-csv" data-qmode="csv">📁 Upload CSV</button>
+        <button class="mode-tab" id="qsar-tab-manual" data-qmode="manual">✏️ Paste Descriptors</button>
+      </div>
+
+      <!-- CSV upload mode -->
+      <div class="qsar-mode active" id="qsar-mode-csv">
+        <div class="batch-upload-zone" id="qsar-drop-zone">
+          <div class="batch-upload-icon">📁</div>
+          <p class="batch-upload-text">Upload a CSV with 41 descriptor columns (semicolon or comma separated)</p>
+          <input type="file" id="qsar-file-input" accept=".csv,.tsv,.txt" class="batch-file-hidden">
+        </div>
+        <div class="batch-file-info hidden" id="qsar-file-info">
+          <span class="batch-file-name" id="qsar-file-name"></span>
+          <span class="batch-file-size" id="qsar-file-size"></span>
+          <button class="batch-clear-btn" id="qsar-clear-btn">✕</button>
+        </div>
+        <button class="btn-primary" id="btn-qsar-predict-csv" disabled>
+          <span class="btn-icon">🧪</span>
+          Predict from CSV
+        </button>
+      </div>
+
+      <!-- Manual paste mode -->
+      <div class="qsar-mode" id="qsar-mode-manual">
+        <p style="color:var(--text-dim);font-size:13px;margin-bottom:8px">
+          Paste 41 comma-separated numerical descriptor values:
+        </p>
+        <textarea id="qsar-descriptors-input" class="qsar-textarea"
+          placeholder="3.919, 2.6909, 0, 0, 0, 0, 0, 31.4, 2, 0, 0, 0, 3.106, 2.55, 9.002, 0, 0.96, 1.142, 0, 0, 0, 1.201, 0, 0, 0, 0, 1.932, 0.011, 0, 0, 4.489, 0, 0, 0, 0, 2.949, 1.591, 0, 7.253, 0, 0"
+          rows="4"></textarea>
+        <div class="qsar-paste-actions">
+          <button class="btn-primary" id="btn-qsar-predict-manual">
+            <span class="btn-icon">🔬</span>
+            Predict Single
+          </button>
+          <span class="qsar-example" id="qsar-example-btn">Load example</span>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="qsar-results hidden" id="qsar-results">
+        <div class="qsar-result-card" id="qsar-single-result">
+          <div class="qsar-result-icon" id="qsar-result-icon">🟢</div>
+          <div class="qsar-result-body">
+            <div class="qsar-result-label" id="qsar-result-label">RB — Readily Biodegradable</div>
+            <div class="qsar-result-prob" id="qsar-result-prob">Probability: <span class="mono">0.0000</span></div>
+          </div>
+        </div>
+        <div class="qsar-feature-importance hidden" id="qsar-feature-importance">
+          <div class="qsar-fi-column">
+            <div class="qsar-fi-title">Top Positive (↑ RB)</div>
+            <div id="qsar-fi-positive"></div>
+          </div>
+          <div class="qsar-fi-column">
+            <div class="qsar-fi-title">Top Negative (↓ RB)</div>
+            <div id="qsar-fi-negative"></div>
+          </div>
+        </div>
+        <div class="qsar-batch-summary hidden" id="qsar-batch-summary">
+          <div class="qsar-stat"><span class="mono" id="qsar-total">0</span> molecules</div>
+          <div class="qsar-stat"><span class="mono" id="qsar-rb-count">0</span> RB</div>
+          <div class="qsar-stat"><span class="mono" id="qsar-nrb-count">0</span> NRB</div>
+        </div>
+        <div class="qsar-batch-table-wrap hidden" id="qsar-batch-table-wrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────── LEARN PANEL ─────────────────── -->
+  <section class="panel" id="panel-learn">
+    <div class="learn-grid">
+      <div class="card learn-card">
+        <h3>🔬 What is a Polymer?</h3>
+        <p>A polymer is a very long chain molecule built by linking thousands of small <strong>monomers</strong> together. Think of it like a train: each car = one monomer; the full train = a polymer.</p>
+        <div class="code-snippet">
+          [A]–[A]–[A]–[A]–[A]–[A]–... (n repeat units)
+        </div>
+        <p>The properties of the final plastic depend on: the chemistry of A, how long the chain is, and whether chains are linked to each other.</p>
+      </div>
+
+      <div class="card learn-card">
+        <h3>🌡️ Key Temperatures</h3>
+        <p><strong>Glass Transition (Tg):</strong> Below this temp, the plastic is hard and brittle. Above it, rubbery. PLA's Tg is ~58°C — that's why PLA cups warp in hot coffee.</p>
+        <p><strong>Melting Point (Tm):</strong> Where the crystalline regions melt. Only crystalline or semi-crystalline plastics have a Tm.</p>
+      </div>
+
+      <div class="card learn-card">
+        <h3>♻️ Biodegradable vs Compostable</h3>
+        <p><strong>Biodegradable</strong> means microorganisms can eventually break it down — but "eventually" can mean 500+ years for PE.</p>
+        <p><strong>Compostable</strong> means it breaks down within 90–180 days in a composting environment, leaving no toxic residue.</p>
+        <p>All compostable plastics are biodegradable, but not all biodegradable plastics are compostable!</p>
+      </div>
+
+      <div class="card learn-card">
+        <h3>🧬 What is SMILES?</h3>
+        <p><strong>SMILES</strong> (Simplified Molecular Input Line Entry System) is a notation that encodes a molecule's structure as a text string.</p>
+        <div class="code-snippet">CC(=O)O → Acetic acid (vinegar)<br>c1ccccc1 → Benzene ring<br>OCC(O)CO → Glycerol</div>
+        <p>PolyMind uses <strong>RDKit</strong> to parse SMILES and extract features like MW, aromatic ring count, polar groups, and fraction SP3 — feeding them into all three ML models.</p>
+      </div>
+
+      <div class="card learn-card">
+        <h3>🕸️ Graph Neural Networks</h3>
+        <p>A <strong>GNN</strong> treats a molecule as a graph: atoms are nodes, bonds are edges. It learns by <strong>message-passing</strong> — each atom collects information from its neighbors.</p>
+        <ol class="learn-ol">
+          <li>Embed each atom as a feature vector (element, hybridisation, charge…)</li>
+          <li>Aggregate neighbor embeddings (mean pooling)</li>
+          <li>Repeat for 2 rounds → atom "knows" its 2-hop neighbourhood</li>
+          <li>Pool all atoms → global graph embedding → predict property</li>
+        </ol>
+        <p>This lets the model learn <em>structural</em> patterns that sliders cannot capture.</p>
+      </div>
+
+      <div class="card learn-card">
+        <h3>⚡ XGBoost vs Gradient Boosting</h3>
+        <p>Both are <strong>ensemble tree methods</strong> — they build many decision trees sequentially. XGBoost adds:</p>
+        <ul class="learn-ol">
+          <li>L1 + L2 regularisation (less overfitting)</li>
+          <li>Column subsampling per tree (like Random Forest)</li>
+          <li>Approximate histogram splits (much faster)</li>
+          <li>Built-in missing value handling</li>
+        </ul>
+        <p>PolyMind shows you predictions from <strong>both</strong> and an ensemble average.</p>
+      </div>
+
+      <div class="card learn-card">
+        <h3>🤖 How the AI Works</h3>
+        <p>Our models use three parallel architectures:</p>
+        <ul class="learn-ol">
+          <li><strong>GBM</strong>: Gradient Boosting on 11 hand-engineered features</li>
+          <li><strong>XGBoost</strong>: Regularised boosting with column subsampling</li>
+          <li><strong>GNN</strong>: Message-passing on the molecular atom-bond graph</li>
+        </ul>
+        <p><strong>SHAP values</strong> tell us how much each input feature pushed the prediction up or down — making the AI explainable.</p>
+      </div>
+
+      <div class="card learn-card">
+        <h3>🌿 Green Plastics Hierarchy</h3>
+        <ol class="learn-ol">
+          <li><strong>Reduce</strong> — use less plastic altogether</li>
+          <li><strong>Reuse</strong> — design for durability</li>
+          <li><strong>Bio-based + Biodegradable</strong> — PHA, TPS</li>
+          <li><strong>Bio-based + Compostable</strong> — PLA, PBS</li>
+          <li><strong>Fossil-based + Recyclable</strong> — PET, HDPE</li>
+          <li><strong>Avoid</strong> — PVC, PS foam</li>
+        </ol>
+      </div>
+
+      <div class="card learn-card">
+        <h3>📊 Feature Glossary</h3>
+        <dl class="glossary">
+          <dt>Crystallinity</dt><dd>Fraction of ordered crystal structure. Higher = stronger, stiffer, less biodegradable.</dd>
+          <dt>Chain Length (DPn)</dt><dd>Average polymer chain length. Longer = higher molecular weight, usually stronger.</dd>
+          <dt>Polar Groups</dt><dd>Functional groups like -OH that attract water and microorganisms — aids degradation.</dd>
+          <dt>Aromatic Rings</dt><dd>Rigid benzene-like structures. Increase thermal stability but resist biodegradation.</dd>
+          <dt>Cross-linking</dt><dd>Chemical bonds between chains. Makes rubber-like or thermoset materials; hard to recycle.</dd>
+          <dt>TPSA</dt><dd>Topological Polar Surface Area — calculated from SMILES; correlates with membrane permeability.</dd>
+          <dt>LogP</dt><dd>Octanol-water partition coefficient — measures hydrophobicity. Calculated from SMILES.</dd>
+        </dl>
+      </div>
+
+    </div><!-- /learn-grid -->
+  </section>
+
+</main><!-- /main-content -->
+
+<!-- ─────────────────── LOADING OVERLAY ─────────────────── -->
+<div class="loading-overlay hidden" id="loading-overlay">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <p id="loading-msg">Analysing formulation…</p>
+  </div>
+</div>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>
