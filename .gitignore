@@ -1,0 +1,31 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Project-specific generated outputs (re-generated on run)
+data/plastics_dataset.csv
+models/model_*.pkl
+models/metadata.json
+models/metadata_qsar.json
+models/qsar_threshold.json
+models/scaler_qsar.pkl
+models/descriptor_aligner.*
+static/img/*.png
+data/batch_results.csv
